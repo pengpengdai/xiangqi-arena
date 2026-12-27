@@ -1,0 +1,5 @@
+const fs=require('node:fs'),read=f=>fs.readFileSync(f,'utf8')
+const encoded=f=>fs.readFileSync('fish/'+f).toString('base64')
+const fish=read('fish/kuihuafish.js')+'\n'+read('fish-worker.js').replace('NETWORK64',encoded('xiangqi-net.data')).replace('WASM64',encoded('kuihuafish.wasm'))
+if(/<\/script/i.test(fish))throw Error('Invalid worker script')
+fs.writeFileSync('index.html',read('layout.tpl').replace('/*THEME*/',()=>read('theme.css')+read('skins.css')).replace('/*BATTLE*/',()=>read('battle.js')).replace('/*ENGINE*/',()=>read('engine.js')).replace('/*APP*/',()=>read('app.js').replace('/*SKINS*/',()=>read('skins.js'))).replace('/*FISH*/',()=>fish))
